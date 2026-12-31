@@ -1,0 +1,35 @@
+F3_100 anchors 948 peak tilt+turn deg 34.87 load fraction below 1 cm/s 0.7457 minimum total N 4.073363313392664
+per second mm [ 77.94 112.57 130.55 127.29 136.16 123.92 135.37 122.1  134.19 127.38]
+thumb released >=30ms 45 median swing mm 16.8 positive >5mm 41 stance samples 566
+index released >=30ms 36 median swing mm 38.49 positive >5mm 34 stance samples 172
+middle released >=30ms 67 median swing mm 12.11 positive >5mm 34 stance samples 48
+ring released >=30ms 67 median swing mm 14.7 positive >5mm 65 stance samples 132
+pinky released >=30ms 34 median swing mm 32.2 positive >5mm 34 stance samples 629
+F3_80 anchors 951 peak tilt+turn deg 27.93 load fraction below 1 cm/s 0.7341 minimum total N 3.604504571248643
+per second mm [ 77.76 108.51 117.75 117.   127.03 116.87 129.27 114.14 126.93 115.75]
+thumb released >=30ms 45 median swing mm 14.25 positive >5mm 41 stance samples 581
+index released >=30ms 35 median swing mm 35.63 positive >5mm 34 stance samples 156
+middle released >=30ms 63 median swing mm 26.78 positive >5mm 34 stance samples 61
+ring released >=30ms 84 median swing mm 11.38 positive >5mm 76 stance samples 150
+pinky released >=30ms 34 median swing mm 31.32 positive >5mm 34 stance samples 645
+F3_90 anchors 949 peak tilt+turn deg 30.49 load fraction below 1 cm/s 0.7371 minimum total N 4.00962777864586
+per second mm [ 77.08 112.24 126.42 122.84 131.7  121.65 133.63 119.51 131.36 121.59]
+thumb released >=30ms 44 median swing mm 16.66 positive >5mm 44 stance samples 573
+index released >=30ms 35 median swing mm 37.24 positive >5mm 34 stance samples 163
+middle released >=30ms 64 median swing mm 26.9 positive >5mm 34 stance samples 54
+ring released >=30ms 80 median swing mm 11.8 positive >5mm 69 stance samples 138
+pinky released >=30ms 34 median swing mm 32.17 positive >5mm 34 stance samples 630
+F3_110 anchors 938 peak tilt+turn deg 36.72 load fraction below 1 cm/s 0.756 minimum total N 4.10255351293046
+per second mm [ 76.81 117.29 132.11 127.96 135.34 126.05 136.68 125.91 135.86 126.97]
+thumb released >=30ms 45 median swing mm 16.75 positive >5mm 43 stance samples 561
+index released >=30ms 36 median swing mm 38.89 positive >5mm 34 stance samples 175
+middle released >=30ms 69 median swing mm 1.45 positive >5mm 34 stance samples 44
+ring released >=30ms 68 median swing mm 13.95 positive >5mm 67 stance samples 121
+pinky released >=30ms 34 median swing mm 31.63 positive >5mm 34 stance samples 620
+F3_120 anchors 942 peak tilt+turn deg 37.23 load fraction below 1 cm/s 0.741 minimum total N 4.16341941634149
+per second mm [ 78.15 117.3  132.2  125.72 135.77 128.43 135.77 125.41 133.31 125.85]
+thumb released >=30ms 42 median swing mm 17.38 positive >5mm 37 stance samples 567
+index released >=30ms 35 median swing mm 38.86 positive >5mm 34 stance samples 190
+middle released >=30ms 69 median swing mm 1.9 positive >5mm 34 stance samples 43
+ring released >=30ms 66 median swing mm 16.26 positive >5mm 65 stance samples 118
+pinky released >=30ms 34 median swing mm 31.2 positive >5mm 34 stance samples 618

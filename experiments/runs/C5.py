@@ -1,0 +1,37 @@
+V = [2.683864168012839, 0.10963569068230333, 0.1413864349657733, -2.0867830757193975, 0.826204291471038, 1.0557921021660914, 0.8910397080281225, 7.567950450491218e-05, 0.10898795625444568, 1.352600457517632, 0.0902852127610069, 1.806566358473157, 6.403986279066555, 0.7909208780344559, 0.2923992356069001, 0.23128458639055371]
+LOW = [-0.17449999999999988, -0.3491, -0.5236000000000001, -0.3491, 0.0, -0.17453293000000003, -0.3491, 0.0, 0.0, -0.17453293000000003, -0.3491, 0.0, 0.0, -0.17453293000000003, -0.3491, 0.0, 0.0, 0.0, -0.17453293000000003, -0.3491, 0.0, 0.0]
+HIGH = [1.9199, 0.3491, 1.3963, 0.3491, 1.7453, 1.5708, 0.3491, 1.7453, 1.3963, 1.5708, 0.3491, 1.7453, 1.3963, 1.5708, 0.3491, 1.7453, 1.3963, 0.2618, 1.5708, 0.3491, 1.7453, 1.3963]
+import numpy as np
+
+class Policy:
+    def __init__(self):
+        self.y = None
+        self.filtered = 0.
+
+    def act(self, obs):
+        q = obs['qpos']
+        if self.y is None:
+            self.y = q[1]
+            w,x,y,z = q[3:7]
+            self.ref = np.array([-z,-y,x,w])
+            self.base = obs['ctrl'].copy()
+        hz,amp,lift,phase,thumb,pinky,front,offset,twist,delay = V[:10]
+        bias,kp,ky,kt,km,ka = V[10:16]
+        yaw = 2*(q[3:7] @ self.ref)
+        self.filtered += .08*(yaw-self.filtered)
+        turn = min(.55,max(-.55,bias-kp*self.filtered-ky*(q[1]-self.y)))
+        t = round(obs['time']*100)*.01
+        a = t*hz*2*np.pi
+        u = amp*np.sin(a)
+        h = lift*np.cos(a+phase)
+        rear = amp*np.sin(a+delay)
+        rh = lift*np.cos(a+phase+delay)
+        b = thumb*(1-kt*turn)
+        p = pinky*(1+km*turn)
+        f = twist+ka*turn
+        d = np.array([-.75*h*b, .75*u*b, .2*u*b, (.2*u+.25*h)*b, (.2*u+.7*h)*b]
+                     + [front*(u+.4*h), front*f*u, front*(.15*u-.9*h), -.6*h*front]*3
+                     + [0,p*(-rear+.15*rh),p*twist*rear,p*(-.2*rear+rh),p*.6*rh])
+        target = self.base + min(1,t/.15)*d
+        target[1:4] += offset*min(1,t/.2)
+        return np.clip(target, LOW, HIGH)

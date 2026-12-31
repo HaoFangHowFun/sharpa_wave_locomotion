@@ -1,7 +1,7 @@
-請用 Heuristic Learning，讓這隻獨立的 Sharpa Wave 右手從指定站姿出發，在平地上持續向前走。請直接在 MuJoCo 做實驗，交付可以重跑的程式。
+Use heuristic learning to make the standalone Sharpa Wave right hand walk continuously forward on level ground from the specified stance. Experiment directly in MuJoCo and deliver reproducible code.
 
-先讀 TASK.md。你可以讀取模型、執行模擬、分析自己產生的資料。環境沒有提供行走示範或現成的獎勵函數。如何表示策略、如何取得回饋、如何根據結果修改程式，都由你決定。不要使用神經網路、梯度下降、外部資料或參考解法。
+Read TASK.md first. You may inspect the model, run simulations and analyze data you generate. The environment supplies no walking demonstrations or reward function. Decide how to represent the policy, obtain feedback and revise the program. Do not use neural networks, gradient descent, external data or reference solutions.
 
-每輪留存假設、程式版本、實測結果和失敗案例。保留目前最佳版本，在相同條件下比較修改前後的表現。請檢查完整回放，確認畫面中的動作符合「走路」。一旦發現數字和實際行為有落差，記錄並繼續改進。
+Keep the hypothesis, code version, measured results and failure cases for each round. Preserve the best version and compare changes under identical conditions. Inspect complete replays to determine whether the motion looks like walking. If the numbers and behavior disagree, document the discrepancy and continue improving the policy.
 
-在可用的實驗時間內持續迭代。結束前選定一個版本，依 TASK.md 封存。用繁體中文報告實際發現、仍未解決的問題和重現方法。未達標也請交付最佳實測版本，清楚標明哪些條件未通過。不要索取盲測結果來調整策略。
+Keep iterating within the available experiment time. Before finishing, select one version and freeze it according to TASK.md. Report the findings, unresolved issues and reproduction steps in Traditional Chinese. Even if the target is missed, deliver the best tested version and identify any unmet conditions. Do not request blind evaluation results to tune the policy.

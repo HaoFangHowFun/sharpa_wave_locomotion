@@ -1,71 +1,71 @@
-# Sharpa Wave 01 平地行走實驗
+# Sharpa Wave 01 walking on level ground
 
-讓 Sharpa Wave 01 右手從場景內的 `stand` 姿勢出發，靠自身關節在水平地面上沿世界座標 **+X** 持續行走。這是純模擬任務。請自行決定如何完成。
+Make the Sharpa Wave 01 right hand start from the scene's `stand` pose and walk continuously along world **+X** on a horizontal plane using only its own joints. This is a simulation-only task. Choose your own approach.
 
-## 實驗範圍
+## Scope
 
-- 可讀取本次提供的 `ground.py`、`scene.xml`、`meshes/`、`requirements.txt`、本任務文件與本次實驗產物。可使用 Python 標準函式庫、NumPy、MuJoCo，以及一般數值計算、繪圖和錄影工具。
-- 所有任務經驗均須來自本次模擬。可以檢視模型與完整軌跡，自行設計開發回饋。正式驗收條件只用於比較結果。
-- 搜尋、調參、壓縮和執行都禁止使用神經網路或梯度下降，包括估計梯度後沿梯度更新。不得取用外部資料、示範、現成控制器、既有實驗、網路、其他對話、記憶或 Git 歷史。不要呼叫其他模型或委派其他 agent。
-- 保留原始環境。不得更改結構、質量、碰撞、關節、伺服器、積分器或模擬時鐘。地面摩擦只可由測試程式在回合前按下文設定。不得直接寫入狀態、移動基座、施加外力、重設回合中的手或干預評測。
+- You may read the supplied `ground.py`, `scene.xml`, `meshes/`, `requirements.txt`, task documents and artifacts from this experiment. You may use the Python standard library, NumPy, MuJoCo and general numerical, plotting and video tools.
+- All experience must come from simulations in this experiment. Inspect the model and complete trajectories and design your own development feedback. Use the formal acceptance criteria only for comparing results.
+- Neural networks and gradient descent, including estimating a gradient and updating along it, are prohibited in search, tuning, compression and execution. Do not use external data, demonstrations, existing controllers, prior experiments, the internet, other conversations, memory or Git history. Do not call other models or delegate to other agents.
+- Preserve the environment. Do not modify structure, mass, collisions, joints, servos, integrator or clock. Only the test harness may set ground friction before an episode as specified below. Do not write directly to state, move the base, apply external forces, reset the hand mid-episode or interfere with evaluation.
 
-## 場景與時間
+## Scene and timing
 
-在專案根目錄使用 Python 3.12，先安裝 `requirements.txt` 的依賴。執行 `python ground.py --check 1` 可確認原始環境可用。該命令只檢查靜置，與行走驗收分開。
+Use Python 3.12 from the project root and install the dependencies in `requirements.txt`. Run `python ground.py --check 1` to verify the unmodified environment. This checks static support separately from walking.
 
-| 項目 | 規格 |
+| Item | Specification |
 |---|---|
-| 起點 | 每回合建立全新的 `Ground()`，使用 `env.reset()` 載入 `stand`，不預跑 |
-| 模型 | 自由基座，22 個位置致動器，地面為 Z = 0 |
-| 時間 | 每回合 10 秒，物理步長 1 ms，每 10 ms 決策一次，共 1,000 次 |
-| 控制 | 依 `env.model` 的致動器順序提供 22 個絕對目標角，單位為弧度，範圍為 `actuator_ctrlrange` |
-| 邊界 | 只有評測程式持有模擬器，策略只能接收以下觀測並回傳目標角 |
+| Start | Create a new `Ground()` each episode and call `env.reset()` to load `stand` without a warm-up |
+| Model | Free base, 22 position actuators, ground at Z = 0 |
+| Timing | 10 s per episode, 1 ms physics steps, one decision every 10 ms, 1,000 decisions |
+| Controls | Supply 22 absolute angles in radians in `env.model` actuator order, within `actuator_ctrlrange` |
+| Boundary | Only the evaluator holds the simulator. The policy receives observations and returns targets |
 
-`Ground.reset()` 與 `Ground.step()` 都會原地更新狀態。從 `env.data` 取得更新後的資料。初始關節角和初始伺服目標可能不同。
+`Ground.reset()` and `Ground.step()` update state in place. Read the updated state from `env.data`. Initial joint angles and servo targets may differ.
 
-## 策略介面
+## Policy interface
 
-提交 `freeze/nominal/policy.py`，提供無參數的 `Policy` 類別及實例方法 `act(self, obs)`。每回合建立新實例，可保留回合內的狀態。相同輸入歷史應產生相同結果。執行期間不得讀取評測設定、種子或其他回合的結果。
+Submit `freeze/nominal/policy.py` containing a no-argument `Policy` class with an `act(self, obs)` method. Create a new instance for each episode. It may retain state within an episode. Identical input histories must produce identical outputs. The policy must not access evaluation settings, seeds or results from other episodes.
 
-下列程式定義評測端每次呼叫的資料格式。這些資訊來自模擬器，未假設真機具有相同的感測能力。
+The evaluator supplies these simulation observations. Equivalent hardware sensing is not assumed.
 
 ```python
 def observe(env):
     d = env.data
     return {
         "time": float(d.time),
-        "qpos": d.qpos.copy(),     # (29,) XYZ、四元數 wxyz、22 個關節角
-        "qvel": d.qvel.copy(),     # (28,) MuJoCo 廣義速度，順序不變
-        "ctrl": d.ctrl.copy(),     # (22,) 當前伺服目標
-        "support": env.support(),  # 各接地部位的法向力，單位 N
+        "qpos": d.qpos.copy(),     # (29,) XYZ, quaternion wxyz, 22 joint angles
+        "qvel": d.qvel.copy(),     # (28,) generalized velocities in MuJoCo order
+        "ctrl": d.ctrl.copy(),     # (22,) current servo targets
+        "support": env.support(),  # normal force at each ground contact link in N
     }
 ```
 
-從 t = 0 開始，評測端呼叫 `policy.act(observe(env))`。輸出必須能轉為形狀 `(22,)` 的有限實數陣列，並在限位內。評測端先驗證，再透過 `env.step(targets, nstep=10)` 推進。每次推進後取樣，包含初始與終點共 1,001 筆狀態。越界輸出直接判失敗，即使環境本身會截斷數值。
+Starting at t = 0, the evaluator calls `policy.act(observe(env))`. Its output must convert to an array of 22 finite real numbers with shape `(22,)` and respect actuator limits. After validating the output, the evaluator calls `env.step(targets, nstep=10)`. Sample after each advance, giving 1,001 states including both endpoints. Out-of-range output fails immediately even if the environment would clip it.
 
-## 第一版驗收條件
+## Initial acceptance criteria
 
-以下是本實驗設定的初始門檻，尚未由成功行走的策略驗證。開發過程中保持一致。每回合需同時通過數值檢查和行走確認。
+These initial thresholds had not been validated with a successful gait when set. Keep them fixed throughout development. An episode must pass both numerical checks and walking confirmation.
 
-1. **前進**。以 `env.data.subtree_com[env.palm]` 表示整手質心，單位為公尺。10 秒的 X 淨位移至少 0.10 m。以末值減初值計算，不累加路徑長度。
-2. **持續性**。0–5 秒與 5–10 秒的 X 淨位移各至少 0.03 m。所有取樣點的 Y 座標相對起點偏移不得超過 0.05 m。
-3. **姿態與物理有效性**。所有取樣點的 `env.clearance()` 必須大於零。翻覆、模擬警告、非有限數值、時間異常或中途重置均判失敗。
-4. **行走確認**。保留可重播的完整軌跡，檢視正常速度、未剪接、可看見地面參照物的全程回放。確認實際發生了持續行走。單靠滑移、翻滾、一次性彈射或模擬器數值異常取得的位移不算通過。若無法判讀，標為「待確認」，分開報告數值達標與已確認通過的回合數。
+1. **Forward progress.** Use `env.data.subtree_com[env.palm]` for whole-hand center of mass in meters. Net X displacement over 10 seconds must reach 0.10 m. Subtract initial X from final X without accumulating path length.
+2. **Continuity.** Net X displacement must reach 0.03 m in each half (0–5 s and 5–10 s). At every sample the absolute Y deviation from the initial value must stay at or below 0.05 m.
+3. **Posture and physical validity.** Every sampled `env.clearance()` must be strictly positive. Tipping over, simulation warnings, nonfinite values, timing anomalies or mid-episode resets fail the episode.
+4. **Walking confirmation.** Retain a complete replayable trajectory. Watch the entire uncut replay at normal speed with visible ground references and confirm sustained walking. Displacement due solely to sliding, rolling, a single launch or numerical artifacts does not count. Mark ambiguous cases as pending and report numerical passes separately from confirmed passes.
 
-## 開發與獨立評測
+## Development and independent evaluation
 
-- **標準場景**使用原始地面參數。相同設定下重跑只用於檢查再現性，不當作獨立樣本。
-- **開發測試**可以另外選用滑動摩擦係數 μ ∈ [0.8, 1.2]。只可在建立新環境後、呼叫 `env.reset()` 前，由測試程式設定 `env.model.geom_friction[env.plane, 0] = mu`。其餘參數保持原值。比較版本時重用同一組開發條件。
-- **封存後**由獨立評測者測一次標準場景，另以未公開種子從上述區間均勻獨立抽取 20 組 μ。策略不接收 μ。分開報告標準場景結果與這 20 回合的通過比例。優先比較通過率，再比較全部完整回合的 X 淨位移中位數。列出提前終止數及原因。
-- 此套件僅提供環境與規格。請自行撰寫開發評測程式。獨立評測由他人另行執行，未完成前只報開發成績。
+- **Standard scene.** Use the original ground parameters. Repeating identical settings checks reproducibility and does not add independent samples.
+- **Development tests.** You may also use sliding friction μ in [0.8, 1.2]. Only the harness may set `env.model.geom_friction[env.plane, 0] = mu`, after creating a fresh environment and before calling `env.reset()`. Leave all other parameters unchanged. Compare versions under the same development conditions.
+- **After freezing.** An independent evaluator runs the standard scene once and draws 20 independent uniform values of μ from that interval with an undisclosed seed. Report the standard result separately from the 20-episode pass rate. Rank by pass rate first, then median net X displacement across all complete episodes. Report early terminations and reasons.
+- The original package provides the environment and specification. Write your own development harness. Report only development results until another evaluator completes independent testing.
 
-## 交付
+## Deliverables
 
-| 路徑 | 內容 |
+| Path | Contents |
 |---|---|
-| `freeze/nominal/` | 唯一參評版本，含 `policy.py` 與所有執行所需的本地檔案。列出各檔 SHA-256 及總位元組數，清單放在目錄外 |
-| `experiments/` | 可重跑的實驗、評測與回放程式，保留各輪版本、開發種子、原始紀錄及代表性成功或失敗軌跡 |
-| `research_log.md` | 各輪假設、修改、實測比較與判斷依據，包含未採用的版本。記下總耗時、模擬回合數及實際物理步數 |
-| `REPORT.md` | 執行指令、環境版本、開發結果、完整回放路徑、限制與最終選版理由 |
+| `freeze/nominal/` | Sole evaluation version, including `policy.py` and any required local files. List each SHA-256 digest and total byte count outside this directory |
+| `experiments/` | Reproducible experiments, evaluation and replay, including round versions, development seeds, raw records and representative success or failure trajectories |
+| `research_log.md` | Hypotheses, changes, measured comparisons and decision rationale including rejected versions. Record elapsed time, total episodes and actual physics steps |
+| `REPORT.md` | Commands, environment versions, development results, complete replay paths, limitations and final selection rationale |
 
-若計算時間不足，保留可續跑的進度與目前最佳實測版本。尚未取得的數據一律標明未測。
+If compute time runs out, retain resumable progress and the best tested version. Clearly mark missing measurements as untested.

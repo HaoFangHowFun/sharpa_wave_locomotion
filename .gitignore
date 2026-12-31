@@ -4,3 +4,13 @@ __pycache__/
 .DS_Store
 MUJOCO_LOG.TXT
 .env
+
+# Generated trajectories. Keep representative runs and all frozen-policy checks.
+/experiments/runs/*.npz
+!/experiments/runs/F3_*.npz
+!/experiments/runs/A1_100.npz
+!/experiments/runs/B0_100.npz
+!/experiments/runs/C0_100.npz
+!/experiments/runs/D1_100.npz
+!/experiments/runs/E2_100.npz
+!/experiments/runs/F7_100.npz
